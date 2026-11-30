@@ -46,6 +46,9 @@ const UA=navigator.userAgent||"";
 const INAPP=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|musical_ly|Bytedance|TikTok|; wv\)/i.test(UA);
 const APPNAME=/Zalo/i.test(UA)?"Zalo":/Messenger/i.test(UA)?"Messenger":/FBAN|FBAV|FB_IAB|FBIOS/i.test(UA)?"Facebook":/Instagram/i.test(UA)?"Instagram":/musical_ly|Bytedance|TikTok/i.test(UA)?"TikTok":"ứng dụng này";
 const IOS=/iPhone|iPad|iPod/i.test(UA);
+function iosHint(){ if(!IOS) return ""; const sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  if(sa) return `<div class="err" style="color:#9a4b00;background:#FFF4E0;border-radius:10px;padding:10px 12px;margin:10px 0;text-align:left;font-size:14px;line-height:1.5">⚠️ Biểu tượng em thêm trước đây <b>không đăng nhập Google được</b>. Em <b>xoá biểu tượng này</b>, mở link bằng <b>Safari</b> rồi bấm Chia sẻ → <b>Thêm vào MH chính</b> lại nhé.</div>`;
+  return `<p style="font-size:13.5px;line-height:1.5;color:#6b5a62;margin:10px 0 0;text-align:left">📱 iPhone: nếu bấm đăng nhập mà hiện trang trắng báo lỗi <i>“missing initial state”</i>, em bấm <b>•••</b> (hoặc biểu tượng la bàn) → <b>Mở trong Safari</b>, rồi đăng nhập lại.</p>`; }
 function inappHTML(){ if(!INAPP) return "";
   return `<div style="background:#FFF0D9;border:1px solid #F5D9A8;color:#7a4a00;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:.9rem;line-height:1.5">
   <b style="display:block;font-size:.98rem;margin-bottom:4px">⚠️ Em đang mở trong ${APPNAME}</b>Google thường <b>chặn đăng nhập</b> trong ${APPNAME}. Em mở link bằng <b>${IOS?"Safari":"Chrome"}</b> nhé:
@@ -65,7 +68,7 @@ function errMsg(e){ const c=e&&e.code||"";
 }
 function loginView(msg){
   box().innerHTML=`<div class="mark">BP</div><h1>Khóa Bứt Phá TN THPT</h1><p>Tài liệu dành riêng cho học viên. Đăng nhập bằng <b>đúng Gmail em đã đăng ký</b> với cô.</p>${inappHTML()}
-  <button class="gbtn" id="gg">${G_ICON}<span>Đăng nhập bằng Google</span></button><div class="err" id="err">${msg||""}</div>
+  <button class="gbtn" id="gg">${G_ICON}<span>Đăng nhập bằng Google</span></button><div class="err" id="err">${msg||""}</div>${iosHint()}
   <div class="alt"><a href="gioi-thieu.html">Chưa đăng ký? Xem khóa học</a><a href="de-01.html">Làm thử Đề 01</a></div>`;
   document.getElementById("gg").onclick=signIn; wireCopy();
 }
