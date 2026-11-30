@@ -104,14 +104,29 @@ function render(){
   $("sMonth").textContent=rows.filter(r=>{const d=r.addedAt?.toDate?.(); return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
   $("sExp").textContent=rows.filter(r=>!active(r)).length;
   const list=rows.filter(r=>!q||[r.id,r.name,r.phone,r.note].join(" ").toLowerCase().includes(q));
-  $("tb").innerHTML=list.length?list.map(r=>`<tr><td><div class="e">${esc(r.name)}</div><div class="n">${esc(r.id)}${r.phone?" · "+esc(r.phone):""}</div></td>
+  $("tb").innerHTML=list.length?list.map(r=>r.id===editId?editRow(r):`<tr><td><div class="e">${esc(r.name)}</div><div class="n">${esc(r.id)}${r.phone?" · "+esc(r.phone):""}</div></td>
   <td>${active(r)?'<span class="tag on">Đang học</span>':(r.locked?'<span class="tag off">Đã khóa</span>':'<span class="tag off">Hết hạn</span>')}<div class="n">đến ${fmt(r.until)}</div></td>
   <td><div class="n">${fmt(r.addedAt)}</div><div class="n">${esc(r.note)}</div></td>
-  <td><div class="tools"><button class="btn ghost sm" data-a="lock" data-id="${esc(r.id)}">${r.locked?"Mở khóa":"Khóa"}</button><button class="btn ghost sm" data-a="ext" data-id="${esc(r.id)}">Gia hạn</button><button class="btn ghost sm" data-a="del" data-id="${esc(r.id)}">Xóa</button></div></td></tr>`).join(""):'<tr><td colspan="4">Chưa có học viên nào.</td></tr>';
+  <td><div class="tools"><button class="btn ghost sm" data-a="edit" data-id="${esc(r.id)}">Sửa</button><button class="btn ghost sm" data-a="lock" data-id="${esc(r.id)}">${r.locked?"Mở khóa":"Khóa"}</button><button class="btn ghost sm" data-a="ext" data-id="${esc(r.id)}">Gia hạn</button><button class="btn ghost sm" data-a="del" data-id="${esc(r.id)}">Xóa</button></div></td></tr>`).join(""):'<tr><td colspan="4">Chưa có học viên nào.</td></tr>';
 }
+let editId=null;
+const ymd=t=>{ const d=t&&t.toDate?t.toDate():null; if(!d) return ""; const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); };
+function editRow(r){ const i='style="width:100%;padding:6px 8px;border:1px solid #e3c6d3;border-radius:8px;font:inherit;margin:2px 0"';
+  return `<tr class="editing"><td colspan="3"><div class="n">${esc(r.id)}</div>
+  <input id="eName" ${i} value="${esc(r.name||"")}" placeholder="Họ và tên">
+  <input id="ePhone" ${i} value="${esc(r.phone||"")}" placeholder="SĐT / Zalo">
+  <input id="eNote" ${i} value="${esc(r.note||"")}" placeholder="Ghi chú">
+  <label class="n">Hạn dùng <input id="eUntil" type="date" ${i} value="${ymd(r.until)}"></label></td>
+  <td><div class="tools"><button class="btn sm" data-a="save" data-id="${esc(r.id)}">Lưu</button><button class="btn ghost sm" data-a="cancel" data-id="${esc(r.id)}">Hủy</button></div></td></tr>`; }
 $("q").oninput=render;
-$("tb").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const id=b.dataset.id, r=rows.find(x=>x.id===id); b.disabled=true;
+$("tb").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const id=b.dataset.id, r=rows.find(x=>x.id===id);
+  if(b.dataset.a==="edit"){ editId=id; render(); const f=document.getElementById("eName"); if(f) f.focus(); return; }
+  if(b.dataset.a==="cancel"){ editId=null; render(); return; }
+  b.disabled=true;
   try{
+    if(b.dataset.a==="save"){ const nm=document.getElementById("eName").value.trim(); if(!nm){ b.disabled=false; return alertMsg("Họ tên không được để trống."); }
+      const u=document.getElementById("eUntil").value; const upd={name:nm,phone:document.getElementById("ePhone").value.trim(),note:document.getElementById("eNote").value.trim()};
+      if(u) upd.until=toTs(u); await updateDoc(doc(db,"bp12_students",id),upd); editId=null; msg("am","Đã lưu thay đổi cho "+id+" ✓",1); }
     if(b.dataset.a==="lock") await updateDoc(doc(db,"bp12_students",id),{locked:!r.locked});
     if(b.dataset.a==="ext"){ const base=r.until&&r.until.toMillis()>Date.now()?r.until.toDate():new Date(); base.setMonth(base.getMonth()+3); await updateDoc(doc(db,"bp12_students",id),{until:Timestamp.fromDate(base)}); }
     if(b.dataset.a==="del"){ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Bấm lần nữa để xóa"; b.disabled=false; return; } await deleteDoc(doc(db,"bp12_students",id)); }
