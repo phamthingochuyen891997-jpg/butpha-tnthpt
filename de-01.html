@@ -350,4 +350,4 @@ show(ls('tab')||D[0].id);stats();
  j.onclick=()=>{const p=cur();const L=p.querySelector('.left');const r=L.getBoundingClientRect();
   if(r.bottom>innerHeight*0.6){const q=[...p.querySelectorAll('.right .q')].find(x=>!x.querySelector('.opt:disabled'))||p.querySelector('.right .q');q&&q.scrollIntoView({behavior:'smooth',block:'start'})}else L.scrollIntoView({behavior:'smooth',block:'start'})};
  addEventListener('scroll',upd,{passive:true});document.addEventListener('click',()=>setTimeout(upd,80));upd();})();
-</script></body></html>
+</script><link rel="stylesheet" href="bp-patch.css?v=1"><script src="bp-patch.js?v=1"></script></body></html>
