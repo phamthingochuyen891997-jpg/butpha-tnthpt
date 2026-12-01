@@ -236,7 +236,7 @@ function home(){
   var T=[['\ud83d\uddd3','L\u1ed9 tr\u00ecnh','#'+(mapSec?mapSec.id:'map')],['\ud83d\udcca','B\u1ea3ng \u0111i\u1ec3m','#'+(boardSec?boardSec.id:'board')],['\ud83d\udd01','S\u1ed5 l\u1ed7i sai','on-tap.html'],['\ud83d\udcd2','S\u1ed5 tay','so-tay.html'],['\ud83c\udfaf','Luy\u1ec7n d\u1ea1ng','luyen-dang.html'],['\ud83e\udde9','Ng\u1eef ph\u00e1p','ngu-phap.html'],['Aa','T\u1eeb v\u1ef1ng','tu-vung-chu-de.html'],['\u26a1','\u0110\u1ecdc nhanh','doc-nhanh.html'],['\ud83d\udd24','Paraphrase','paraphrase.html'],['\ud83c\udfc6','Thi \u0111ua','#bpRank'],['\ud83c\udf96','Huy hi\u1ec7u','#bpToday'],['\ud83d\udcac','H\u1ecfi c\u00f4','https://zalo.me/0779693605']];
   tiles.innerHTML=T.map(function(t){ return '<a href="'+t[2]+'"'+(/^http/.test(t[2])?' target="_blank" rel="noopener"':'')+'><i>'+t[0]+'</i>'+t[1]+'</a>'; }).join('');
   var nav=document.createElement('nav'); nav.className='bpnav';
-  nav.innerHTML='<a href="#bpToday"><b>\ud83c\udfe0</b>H\u00f4m nay</a><a href="#'+(mapSec?mapSec.id:'map')+'"><b>\ud83d\uddd3</b>L\u1ed9 tr\u00ecnh</a><a href="#'+(boardSec?boardSec.id:'board')+'"><b>\ud83d\udcca</b>B\u1ea3ng \u0111i\u1ec3m</a><a href="#bpRank"><b>\ud83c\udfc6</b>Thi \u0111ua</a>';
+  nav.innerHTML='<a href="#bpToday"><b>\ud83c\udfe0</b>H\u00f4m nay</a><a href="#'+(mapSec?mapSec.id:'map')+'"><b>\ud83d\uddd3</b>L\u1ed9 tr\u00ecnh</a><a class="bp-fab" href="#bpToday" aria-label="H\u1ecdc ti\u1ebfp"><b>+</b></a><a href="#bpProg"><b>\ud83d\udcc8</b>Ti\u1ebfn b\u1ed9</a><a href="#bpRank"><b>\ud83c\udfc6</b>Thi \u0111ua</a>';
   document.body.appendChild(nav);
 
   /* ---- Huy hi\u1ec7u ---- */
@@ -290,45 +290,71 @@ function home(){
   loadRank();
 
   function linkOf(L){ if(!L||L.soon) return null; return L.page?L.page+'.html'+(L.hash||''):'de-'+L.t+'.html'; }
+  var rng=LS.get('bp_prog_rng','w');
+  var TIPS2=['C\u00e2u n\u00e0o ngh\u0129 qu\u00e1 1 ph\u00fat: \u0111\u00e1nh d\u1ea5u, l\u00e0m c\u00e2u kh\u00e1c, cu\u1ed1i gi\u1edd quay l\u1ea1i.','Kh\u00f4ng b\u1ecf tr\u1ed1ng c\u00e2u n\u00e0o \u2013 sai kh\u00f4ng b\u1ecb tr\u1eeb \u0111i\u1ec3m.','\u0110\u1ecdc c\u00e2u h\u1ecfi tr\u01b0\u1edbc, g\u1ea1ch t\u1eeb kh\u00f3a, r\u1ed3i m\u1edbi qu\u00e9t b\u00e0i \u0111\u1ecdc.','C\u00e2u NOT / EXCEPT: lo\u1ea1i d\u1ea7n 3 ph\u01b0\u01a1ng \u00e1n c\u00f3 trong b\u00e0i.','T\u1eeb quy chi\u1ebfu (it, they, this): \u0111\u1ecdc c\u00e2u ngay TR\u01af\u1edaC n\u00f3.','S\u1eafp x\u1ebfp c\u00e2u: t\u00ecm c\u00e2u m\u1edf \u0111\u1ea7u kh\u00f4ng c\u00f3 t\u1eeb n\u1ed1i / \u0111\u1ea1i t\u1eeb.','\u0110i\u1ec1n c\u00e2u v\u00e0o \u0111o\u1ea1n: nh\u00ecn c\u00e2u tr\u01b0\u1edbc V\u00c0 c\u00e2u sau ch\u1ed7 tr\u1ed1ng.','M\u1ed7i t\u1ed1i 15 th\u1ebb t\u1eeb, \u00f4n l\u1ea1i t\u1eeb \u0111\u1ebfn h\u1ea1n \u2013 nh\u1edb l\u00e2u h\u01a1n h\u1ecdc d\u1ed3n.','L\u00e0m l\u1ea1i c\u00e2u sai sau 2\u20133 ng\u00e0y, kh\u00f4ng xem \u0111\u00e1p \u00e1n tr\u01b0\u1edbc.','Th\u00f4ng b\u00e1o / t\u1edd r\u01a1i: \u0111\u1ecdc ti\u00eau \u0111\u1ec1 v\u00e0 ch\u1eef in \u0111\u1eadm tr\u01b0\u1edbc.'];
+  function firstName(){ var n=String(LS.get('btp12:name',null)||localStorage.getItem('btp12:name')||'').replace(/\(.*?\)/g,'').replace(/^(Ms|Mr|Mrs|C\u00f4|Th\u1ea7y)\.?\s+/i,'').trim(); var w=n.split(/\s+/).filter(Boolean); return w.length?w[w.length-1]:'em'; }
+  function sceneSVG(night){ return night?'<svg viewBox="0 0 120 80" class="bp-wx"><circle cx="78" cy="26" r="16" fill="#FFE7A8"/><circle cx="85" cy="21" r="14" fill="#FDF1F4"/><g fill="#F8C9D6"><ellipse cx="52" cy="58" rx="34" ry="14"/><circle cx="40" cy="48" r="14"/><circle cx="62" cy="44" r="17"/></g><g fill="#FFD27A"><circle cx="20" cy="18" r="1.6"/><circle cx="104" cy="50" r="1.4"/><circle cx="30" cy="34" r="1.2"/></g></svg>':'<svg viewBox="0 0 120 80" class="bp-wx"><g stroke="#F5B941" stroke-width="3" stroke-linecap="round"><path d="M70 6v8M92 14l-6 6M48 14l6 6M100 34h-8"/></g><circle cx="70" cy="36" r="17" fill="#FFCE5C"/><g fill="#F8C9D6"><ellipse cx="54" cy="60" rx="36" ry="14"/><circle cx="42" cy="50" r="14"/><circle cx="64" cy="46" r="18"/></g></svg>'; }
+  function weakList(){ var M=window.META; if(!M||!M.type) return []; var h=LS.get('bp_ontap',{hist:{}}).hist||{}, m={};
+    Object.keys(h).forEach(function(k){ var t=M.type[k]; if(!t) return; m[t]=m[t]||[0,0]; m[t][1]++; if(h[k]) m[t][0]++; });
+    return Object.keys(m).filter(function(t){ return m[t][1]>=2; }).map(function(t){ return {n:(M.types[t]||[t])[0],c:m[t][0],t:m[t][1],p:Math.round(m[t][0]/m[t][1]*100)}; }).sort(function(a,b){ return a.p-b.p; }).slice(0,3); }
+  function chart(pts){ var W=300,H=96,P=14; if(!pts.length) return '<svg viewBox="0 0 '+W+' '+H+'" class="bp-ch"><path d="M'+P+' 70 H'+(W-P)+'" stroke="#F6B9CB" stroke-width="2" stroke-dasharray="4 5" fill="none"/></svg>';
+    var n=pts.length, x=function(i){ return n===1?W/2:P+i*(W-2*P)/(n-1); }, y=function(v){ return H-18-(Math.max(0,v-3)/7)*(H-30); };
+    var d=pts.map(function(p,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 '+W+' '+H+'" class="bp-ch"><path d="'+d+'" fill="none" stroke="#EC7A9C" stroke-width="2.2" stroke-linejoin="round"/>'+pts.map(function(p,i){ return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="'+(i===n-1?4.5:3.2)+'" fill="'+(i===n-1?'#EC7A9C':'#fff')+'" stroke="#EC7A9C" stroke-width="1.8"/><text x="'+x(i).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle">'+p.l+'</text>'; }).join('')+'</svg>'; }
   function render(){
-    var st=state(), sk=streak(), wc=weekCount(), last=LS.get('bp_last',null), sp=speed();
+    var st=state(), sk=streak(), wc=weekCount(), last=LS.get('bp_last',null), sp=speed(), now=new Date(), hr=now.getHours();
     var pre=Date.now()<START && !Object.keys(st).some(function(k){ return st[k]&&/^w1-/.test(k); });
-    var h='', tasks=[], prog=[0,1], title, meta, cur;
+    var cur=currentWeek(), wk=WEEKS[cur-1], prog=pre?null:wkDone(wk), next=null;
+    if(!pre) wk.sessions.some(function(s,bi){ return s.some(function(t,ti){ if(!st['w'+cur+'-b'+(bi+1)+'-'+ti]){ next={t:t[0],h:linkOf(t[2]),b:bi+1}; return true; } }); });
+    var dn0=LS.get('bp_w0',{});
+    if(pre){ W0.some(function(it,i){ if(!dn0[i]){ next={t:it[0],h:it[1]}; return true; } }); }
+    var sc=ORDER.map(function(n){ var r=score(n); return r&&r.done>=40?{n:n,r:r,v:r.right/4,t:r.t||0}:null; }).filter(Boolean).sort(function(a,b){ return a.t-b.t; });
+    var lastS=sc[sc.length-1];
+    var greet=hr<11?'Ch\u00e0o bu\u1ed5i s\u00e1ng,':hr<14?'Ch\u00e0o bu\u1ed5i tr\u01b0a,':hr<18?'Ch\u00e0o bu\u1ed5i chi\u1ec1u,':'Ch\u00e0o bu\u1ed5i t\u1ed1i,';
+    var h='<div class="bp-hi"><div><div class="bp-g">'+greet+'</div><div class="bp-nm">'+esc(firstName())+'!</div><div class="bp-sub">B\u1ee9t ph\u00e1 m\u1ed9t ch\u00fat m\u1ed7i ng\u00e0y \u2728</div></div>'+sceneSVG(hr>=18||hr<5)+'</div>';
+    /* th\u1ebb phong \u0111\u1ed9 */
+    var moodT, moodS;
+    if(pre){ var days=Math.ceil((START-Date.now())/864e5); moodT='Kh\u1edfi \u0111\u1ed9ng th\u00f4i!'; moodS='C\u00f2n '+days+' ng\u00e0y n\u1eefa v\u00e0o Tu\u1ea7n 1 \u00b7 m\u1ed7i ng\u00e0y 15\u201320 ph\u00fat l\u00e0 \u0111\u1ee7 \ud83d\udc97'; }
+    else if(lastS){ var prev=sc[sc.length-2], tg=target(lastS.n), up=prev?lastS.v-prev.v:0; moodT=lastS.v>=tg?'Phong \u0111\u1ed9 t\u1ed1t!':'C\u1ed1 th\u00eam ch\u00fat n\u1eefa!'; moodS='\u0110\u1ec1 '+lastS.n+': '+pt(lastS.v)+' \u0111i\u1ec3m'+(prev?(up>0?' \u00b7 t\u0103ng '+pt(up)+' \ud83d\udcc8':up<0?' \u00b7 gi\u1ea3m '+pt(-up):''):'')+' \u00b7 m\u1ee5c ti\u00eau '+pt(tg); }
+    else { moodT='S\u1eb5n s\u00e0ng b\u1ee9t ph\u00e1!'; moodS='L\u00e0m \u0111\u1ec1 \u0111\u1ea7u ti\u00ean \u0111\u1ec3 c\u00f4 v\u00e0 em bi\u1ebft m\u00ecnh \u0111ang \u1edf \u0111\u00e2u \ud83d\udc97'; }
+    h+='<div class="bp-mood"><div class="bp-orb"><i></i></div><div class="bp-mt"><small>Phong \u0111\u1ed9 h\u00f4m nay</small><b>'+moodT+'</b><span>'+moodS+'</span></div>'+(next&&next.h?'<a class="bp-cta" href="'+next.h+'">H\u1ecdc ti\u1ebfp <span>\u2192</span></a>':'<button class="bp-cta" type="button" data-open="1">M\u1edf tu\u1ea7n '+cur+' <span>\u2192</span></button>')+'</div>';
+    /* nhi\u1ec7m v\u1ee5 */
     if(pre){
-      var dn=LS.get('bp_w0',{}), days=Math.ceil((START-Date.now())/864e5);
-      title='Tu\u1ea7n 0 \u00b7 Kh\u1edfi \u0111\u1ed9ng'; meta='C\u00f2n '+days+' ng\u00e0y n\u1eefa v\u00e0o Tu\u1ea7n 1 (04/01) \u00b7 m\u1ed7i ng\u00e0y 15\u201320 ph\u00fat \u00b7 \u0110\u1ec1 01 \u0111\u1ec3 d\u00e0nh Tu\u1ea7n 1';
-      prog=[W0.filter(function(_,i){ return dn[i]; }).length, W0.length];
-      tasks=W0.map(function(it,i){ return {t:it[0],h:it[1],d:!!dn[i],i:i}; });
+      h+='<div class="bp-sh"><b>Tu\u1ea7n 0 \u00b7 Kh\u1edfi \u0111\u1ed9ng</b><span>'+W0.filter(function(_,i){ return dn0[i]; }).length+'/'+W0.length+'</span></div><div class="bp-rt0">'+W0.map(function(it,i){ return '<label class="bp-ri'+(dn0[i]?' bp-d':'')+'"><span class="bp-no c'+(i%5)+'">'+(i+1)+'</span><span class="bp-tx">'+esc(it[0])+'</span><a href="'+it[1]+'">M\u1edf</a><input type="checkbox" data-w0="'+i+'"'+(dn0[i]?' checked':'')+'><i class="bp-ck"></i></label>'; }).join('')+'</div>';
     } else {
-      cur=currentWeek(); var wk=WEEKS[cur-1]; prog=wkDone(wk);
-      var m=(wk.focus||'').match(/\ud83d\udcc5\s*([^\u00b7]+?)\s*\u00b7/);
-      title='Tu\u1ea7n '+cur+' \u00b7 '+wk.title;
-      meta=(m?m[1]+' \u00b7 ':'')+(wk.tests.length?wk.tests.map(function(n){ return '\u0110\u1ec1 '+n+' '+DE[n].lv; }).join(' \u00b7 '):(wk.label||'Kh\u00f4ng l\u00e0m \u0111\u1ec1 m\u1edbi'));
-      wk.sessions.forEach(function(s,bi){ s.forEach(function(t,ti){ var id='w'+cur+'-b'+(bi+1)+'-'+ti; if(!st[id]) tasks.push({t:t[0],h:linkOf(t[2]),b:bi+1}); }); });
-      tasks=tasks.slice(0,3);
+      var names=wk.redo?['S\u1eafp x\u1ebfp c\u00e2u','\u0110\u1ecdc hi\u1ec3u','\u0110i\u1ec1n t\u1eeb & c\u00e2u']:wk.tests.length===2?['\u0110\u1ec1 '+wk.tests[0],'\u0110\u1ec1 '+wk.tests[1],'Ch\u1eefa & l\u00e0m l\u1ea1i']:['L\u00e0m \u0111\u1ec1','Ch\u1eefa \u0111\u1ec1','L\u00e0m l\u1ea1i & c\u1ee7ng c\u1ed1'];
+      var icons=['\ud83d\udcdd','\ud83d\udd0d','\ud83d\udd01'];
+      h+='<div class="bp-sh"><b>Tu\u1ea7n '+cur+' \u00b7 '+esc(wk.title)+'</b><button type="button" data-open="1">Xem t\u1ea5t c\u1ea3</button></div><div class="bp-sess">'+wk.sessions.map(function(s,bi){ var d=s.filter(function(_,ti){ return st['w'+cur+'-b'+(bi+1)+'-'+ti]; }).length; return '<button type="button" class="bp-se s'+bi+'" data-open="1"><i>'+(icons[bi]||'\u2b50')+'</i><span><b>Bu\u1ed5i '+(bi+1)+' \u00b7 '+esc(names[bi]||'Bu\u1ed5i th\u00eam')+'</b><small>'+d+'/'+s.length+' nhi\u1ec7m v\u1ee5'+(d===s.length?' \u00b7 xong \u2713':'')+'</small></span><em>'+(d===s.length?'\u2713':'\u203a')+'</em></button>'; }).join('')+'</div>';
+      var chips=wk.tests.map(function(n){ var r=score(n), tg=target(n); if(!r||r.done<40) return '<span class="bp-tg">\ud83c\udfaf \u0110\u1ec1 '+n+': \u0111\u1ea1t t\u1eeb '+pt(tg)+'</span>'; var ok=r.right/4>=tg; return '<span class="bp-tg '+(ok?'ok':'no')+'">'+(ok?'\u2713 ':'')+'\u0110\u1ec1 '+n+': '+pt(r.right/4)+' / '+pt(tg)+'</span>'; }).join('');
+      if(chips) h+='<div class="bp-tgs">'+chips+'</div>';
     }
-    var pct=prog[1]?Math.round(prog[0]/prog[1]*100):0;
-    h+='<div class="bp-scene"><span class="bp-fire" title="K\u1ec9 l\u1ee5c '+best()+' ng\u00e0y">\ud83d\udd25 '+(sk?sk+' ng\u00e0y':'B\u1eaft \u0111\u1ea7u chu\u1ed7i')+'</span></div><div class="bp-in">';
-    h+='<div class="bp-ey">H\u00f4m nay h\u1ecdc g\u00ec?</div><h2>'+esc(title)+'</h2><div class="bp-m">'+esc(meta)+'</div>';
-    h+='<div class="bp-bar"><i style="width:'+pct+'%"></i></div><div class="bp-m">Em \u0111\u00e3 xong '+prog[0]+'/'+prog[1]+' nhi\u1ec7m v\u1ee5 '+(pre?'c\u1ee7a Tu\u1ea7n 0':'c\u1ee7a tu\u1ea7n n\u00e0y')+'. Tu\u1ea7n n\u00e0y em h\u1ecdc '+wc+'/7 ng\u00e0y.</div>';
-    if(!pre){ var wk2=WEEKS[cur-1], chips=wk2.tests.map(function(n){ var r=score(n), tg=target(n); if(!r||r.done<40) return '<span class="bp-tg">\ud83c\udfaf \u0110\u1ec1 '+n+': \u0111\u1ea1t t\u1eeb '+pt(tg)+' \u0111i\u1ec3m</span>'; var ok=sc10(r)>=tg; return '<span class="bp-tg '+(ok?'ok':'no')+'">'+(ok?'\u2713 ':'')+'\u0110\u1ec1 '+n+': '+pt(sc10(r))+' / m\u1ee5c ti\u00eau '+pt(tg)+'</span>'; }).join(''); if(chips) h+='<div class="bp-tgs">'+chips+'</div>'; }
-    h+='<div class="bp-tasks">'+(tasks.length?tasks.map(function(t){
-      if(pre) return '<label class="bp-tk'+(t.d?' bp-d':'')+'"><input type="checkbox" data-w0="'+t.i+'"'+(t.d?' checked':'')+'><span>'+esc(t.t)+'</span><a href="'+t.h+'">M\u1edf \u2192</a></label>';
-      return t.h?'<a class="bp-tk bp-go" href="'+t.h+'"><b>\u25b6</b><span>'+esc(t.t)+'<small>Bu\u1ed5i '+t.b+'</small></span></a>':'<button class="bp-tk bp-go" type="button" data-open="1"><b>\u25b6</b><span>'+esc(t.t)+'<small>Bu\u1ed5i '+t.b+' \u00b7 b\u1ea5m \u0111\u1ec3 tick khi xong</small></span></button>';
-    }).join(''):'<div class="bp-m">\ud83c\udf89 Xong h\u1ebft nhi\u1ec7m v\u1ee5 tu\u1ea7n n\u00e0y \u2013 sang tu\u1ea7n sau th\u00f4i!</div>')+'</div>';
-    h+='<div class="bp-row">'+(pre?'<button class="bp-btn" type="button" data-w1="1">\ud83d\udc40 Xem tr\u01b0\u1edbc Tu\u1ea7n 1</button>':'<button class="bp-btn" type="button" data-open="1">\ud83d\udccb Xem nhi\u1ec7m v\u1ee5 tu\u1ea7n n\u00e0y</button>')+
-      (last&&last.h?'<a class="bp-btn" href="'+esc(last.h)+'">\u21bb Ti\u1ebfp t\u1ee5c: '+esc(last.t)+'</a>':'')+'</div>';
-    var r1=score('01'), sug=(!sp && r1 && r1.done>=40 && sc10(r1)<6.5)?'<div class="bp-sug">\u0110\u1ec1 01 em \u0111\u01b0\u1ee3c '+pt(sc10(r1))+' \u0111i\u1ec3m \u2192 c\u00f4 g\u1ee3i \u00fd ch\u1ecdn <b>nh\u1ecbp Nh\u1eb9</b> \u0111\u1ec3 gi\u1eef s\u1ee9c t\u1edbi ng\u00e0y thi.</div>':'';
+    h+='<div class="bp-slot"></div>';
+    /* m\u1eb9o h\u00f4m nay */
+    var tipI=Math.floor(Date.now()/864e5)%TIPS2.length;
+    h+='<div class="bp-sh"><b>M\u1eb9o h\u00f4m nay</b></div><div class="bp-tip"><i>\u2661</i><span>'+esc(TIPS2[tipI])+'</span></div>';
+    /* ti\u1ebfn b\u1ed9 */
+    var since=rng==='w'?Date.now()-7*864e5:rng==='m'?Date.now()-30*864e5:0, rs=sc.filter(function(x){ return x.t>=since; });
+    var avg=rs.length?rs.reduce(function(a,x){ return a+x.v; },0)/rs.length:null, cmt=avg==null?'Ch\u01b0a c\u00f3 \u0111\u1ec1 n\u00e0o trong kho\u1ea3ng n\u00e0y':avg>=8?'Tuy\u1ec7t v\u1eddi!':avg>=6.5?'Kh\u00e1 t\u1ed1t!':'C\u1ed1 l\u00ean!';
+    var pts=rs.slice(-8).map(function(x){ return {v:x.v,l:'\u0110\u1ec1 '+x.n}; });
+    h+='<div id="bpProg" class="bp-sh bp-sh2"><b>Ti\u1ebfn b\u1ed9 c\u1ee7a em</b></div><div class="bp-seg">'+[['w','Tu\u1ea7n'],['m','Th\u00e1ng'],['a','C\u1ea3 l\u1ed9 tr\u00ecnh']].map(function(o){ return '<button type="button" data-rg="'+o[0]+'" class="'+(rng===o[0]?'on':'')+'">'+o[1]+'</button>'; }).join('')+'</div>';
+    h+='<div class="bp-score"><div class="bp-sc1"><b>'+(avg==null?'\u2013':pt(Math.round(avg*100)/100))+'</b><span><em>'+cmt+'</em>'+(avg==null?'L\u00e0m \u0111\u1ec1 \u0111\u1ec3 xem \u0111i\u1ec3m':'\u0110i\u1ec3m TB '+rs.length+' \u0111\u1ec1'+(rs.length>1?' \u00b7 cao nh\u1ea5t '+pt(Math.max.apply(null,rs.map(function(x){ return x.v; }))):''))+'</span></div><div class="bp-orb sm"><i></i></div>'+chart(pts)+'</div>';
+    var wl=weakList();
+    h+='<div class="bp-sh"><b>D\u1ea1ng c\u1ea7n c\u1ea3i thi\u1ec7n</b><a href="luyen-dang.html">Luy\u1ec7n</a></div><div class="bp-wk">'+(wl.length?wl.map(function(w){ return '<div><i>'+(w.p<50?'\ud83d\ude23':w.p<70?'\ud83d\ude10':'\ud83d\ude42')+'</i><span><b>'+esc(w.n)+'</b><small>\u0110\u00fang '+w.c+'/'+w.t+' c\u00e2u</small></span><em class="'+(w.p<70?'lo':'hi')+'">'+w.p+'%</em></div>'; }).join(''):'<div class="bp-empty">L\u00e0m \u0111\u1ec1 v\u00e0 S\u1ed5 l\u1ed7i sai \u0111\u1ec3 c\u00f4 ch\u1ec9 ra d\u1ea1ng em c\u00f2n y\u1ebfu.</div>')+'</div>';
+    /* chu\u1ed7i ng\u00e0y */
+    var dset=new Set(LS.get('bp_days',[])), dow=(now.getDay()+6)%7, wd=['T2','T3','T4','T5','T6','T7','CN'].map(function(l,i){ var x=new Date(now); x.setDate(now.getDate()-dow+i); return '<span class="'+(dset.has(fmt(x))?'on':'')+(i===dow?' td':'')+'">'+l+'</span>'; }).join('');
+    h+='<div class="bp-sh"><b>Chu\u1ed7i ng\u00e0y h\u1ecdc</b><span>k\u1ec9 l\u1ee5c '+best()+' ng\u00e0y</span></div><div class="bp-stk"><i>\ud83d\udd25</i><div><b>'+sk+'</b> ng\u00e0y li\u00ean ti\u1ebfp<small>'+(sk>=7?'Em \u0111ang l\u00e0m r\u1ea5t tuy\u1ec7t! \ud83d\udd25':sk>=3?'\u0110ang v\u00e0o gu\u1ed3ng r\u1ed3i, gi\u1eef nh\u00e9!':sk?'Kh\u1edfi \u0111\u1ea7u t\u1ed1t \u2013 mai h\u1ecdc ti\u1ebfp nh\u00e9!':'H\u1ecdc h\u00f4m nay \u0111\u1ec3 b\u1eaft \u0111\u1ea7u chu\u1ed7i nh\u00e9!')+'</small></div><div class="bp-wd">'+wd+'</div></div>';
+    /* nh\u1ecbp h\u1ecdc \u00b7 huy hi\u1ec7u \u00b7 \u0111\u1ed3ng b\u1ed9 */
+    var r1=score('01'), sug=(!sp && r1 && r1.done>=40 && r1.right/4<6.5)?'<div class="bp-sug">\u0110\u1ec1 01 em \u0111\u01b0\u1ee3c '+pt(r1.right/4)+' \u0111i\u1ec3m \u2192 c\u00f4 g\u1ee3i \u00fd ch\u1ecdn <b>nh\u1ecbp Nh\u1eb9</b> \u0111\u1ec3 gi\u1eef s\u1ee9c t\u1edbi ng\u00e0y thi.</div>':'';
     h+='<div class="bp-spd"><span>Nh\u1ecbp h\u1ecdc:</span><button type="button" data-sp="chuan" class="'+(sp!=='nhe'?'on':'')+'">Chu\u1ea9n</button><button type="button" data-sp="nhe" class="'+(sp==='nhe'?'on':'')+'">Nh\u1eb9 \u00b7 B1+</button><small>'+(sp==='nhe'?'Tu\u1ea7n 2 \u0111\u1ec1: \u0111\u1ec1 th\u1ee9 hai l\u00e0 t\u00f9y ch\u1ecdn \u00b7 \u0110\u1ec1 16\u201317 t\u00f9y ch\u1ecdn \u00b7 m\u1ee5c ti\u00eau \u0111i\u1ec3m th\u1ea5p h\u01a1n 1,5':'\u0110\u1ee7 24 \u0111\u1ec1 theo l\u1ecbch \u00b7 m\u1ee5c ti\u00eau \u0111i\u1ec3m c\u1ee7a l\u1ed9 tr\u00ecnh')+'</small></div>'+sug;
     var BL=badgeList(), nb=BL.filter(function(b){ return b.ok; }).length, ss=window.bpSyncState||{};
-    h+='<div class="bp-meta2"><button type="button" class="bp-bbtn" data-bd="1">\ud83c\udf96 Huy hi\u1ec7u '+nb+'/'+BL.length+(showB?' \u25b4':' \u25be')+'</button><span class="bp-sync">'+(ss.ok?'\u2714 Ti\u1ebfn \u0111\u1ed9 \u0111\u00e3 \u0111\u1ed3ng b\u1ed9 \u2013 h\u1ecdc tr\u00ean m\u00e1y n\u00e0o c\u0169ng gi\u1eef nguy\u00ean':ss.err?'\u26a0 Ch\u01b0a \u0111\u1ed3ng b\u1ed9 \u0111\u01b0\u1ee3c ('+esc(ss.err)+')':'\u23f3 \u0110ang \u0111\u1ed3ng b\u1ed9 ti\u1ebfn \u0111\u1ed9\u2026')+'</span></div>'+(showB?badgesHTML(BL):'');
-    h+='</div>';
-    sec.innerHTML=h; checkNew(BL);
-    var bb=sec.querySelector('[data-bd]'); if(bb) bb.onclick=function(){ showB=!showB; render(); };
+    h+='<div class="bp-meta2"><button type="button" class="bp-bbtn" data-bd="1">\ud83c\udf96 Huy hi\u1ec7u '+nb+'/'+BL.length+(showB?' \u25b4':' \u25be')+'</button>'+(last&&last.h?'<a class="bp-bbtn bp-cont" href="'+esc(last.h)+'">\u21bb Ti\u1ebfp t\u1ee5c: '+esc(last.t)+'</a>':'')+'<span class="bp-sync">'+(ss.ok?'\u2714 Ti\u1ebfn \u0111\u1ed9 \u0111\u00e3 \u0111\u1ed3ng b\u1ed9 \u2013 h\u1ecdc tr\u00ean m\u00e1y n\u00e0o c\u0169ng gi\u1eef nguy\u00ean':ss.err?'\u26a0 Ch\u01b0a \u0111\u1ed3ng b\u1ed9 \u0111\u01b0\u1ee3c ('+esc(ss.err)+')':'\u23f3 \u0110ang \u0111\u1ed3ng b\u1ed9 ti\u1ebfn \u0111\u1ed9\u2026')+'</span></div>'+(showB?badgesHTML(BL):'');
+    sec.innerHTML=h; checkNew(BL); var slot=sec.querySelector('.bp-slot'); if(slot) slot.appendChild(tiles);
+    var fab=document.querySelector('.bpnav .bp-fab'); if(fab){ fab.href=next&&next.h?next.h:'#bpToday'; fab.title=next?'H\u1ecdc ti\u1ebfp: '+next.t:'H\u00f4m nay'; }
     [].forEach.call(sec.querySelectorAll('[data-open]'),function(b){ b.onclick=function(){ setSel(cur,true); }; });
-    var w1=sec.querySelector('[data-w1]'); if(w1) w1.onclick=function(){ setSel(1,true); };
+    [].forEach.call(sec.querySelectorAll('[data-rg]'),function(b){ b.onclick=function(){ rng=b.dataset.rg; LS.set('bp_prog_rng',rng); render(); }; });
     [].forEach.call(sec.querySelectorAll('[data-sp]'),function(b){ b.onclick=function(){ LS.set('bp_speed',b.dataset.sp); render(); var rw=window.renderWeek; if(rw) rw(); }; });
     [].forEach.call(sec.querySelectorAll('[data-w0]'),function(c){ c.onchange=function(){ var dn=LS.get('bp_w0',{}); dn[c.dataset.w0]=c.checked?1:0; LS.set('bp_w0',dn); if(c.checked) markDay(); render(); }; });
+    var bb=sec.querySelector('[data-bd]'); if(bb) bb.onclick=function(){ showB=!showB; render(); };
   }
   /* trang tu\u1ea7n: \u0111i\u1ec3m \u0111\u1ea1t + nh\u1ecbp Nh\u1eb9 */
   function decorate(){
