@@ -119,7 +119,7 @@ async function sha6(t){ const b=await crypto.subtle.digest("SHA-256",new TextEnc
 const shortName=n=>{ const w=String(n||"").trim().split(/\s+/).filter(Boolean); return w.length>2?w.slice(-2).join(" "):w.join(" ")||"Học viên"; };
 $("bpub").onclick=async()=>{ const B=window.__BP; if(!B) return msg("bmsg","Chưa tải xong tiến độ.");
   const nn=[...Array(23)].map((_,i)=>String(i+2).padStart(2,"0"));
-  const out=[]; for(const r of rows){ if(r.id==="huyenptn.tdip020@ou.edu.vn"||r.locked) continue; const p=B.P[r.id]||{}; const ds=nn.map(n=>p["d"+n]).filter(Boolean); const k=dayStats((B.ST[r.id]||{}).days);
+  const out=[]; for(const r of rows){ if(r.id==="huyenptn.tdip020@ou.edu.vn"||r.locked||r.id===(auth.currentUser&&auth.currentUser.email||"").toLowerCase()) continue; const p=B.P[r.id]||{}; const ds=nn.map(n=>p["d"+n]).filter(Boolean); const k=dayStats((B.ST[r.id]||{}).days);
     if(!ds.length&&!k.w&&!k.s) continue; out.push({h:await sha6(r.id),n:shortName(r.name),d:ds.length,a:ds.length?Math.round(ds.reduce((a,x)=>a+x.s,0)/ds.length*100)/100:0,s:k.s,w:k.w}); }
   try{ await setDoc(doc(db,"bp12_board","main"),{rows:out,at:Date.now(),note:$("bnote").value.trim()}); msg("bmsg",`Đã đăng bảng thi đua (${out.length} học viên có hoạt động).`,1); }catch(e){ msg("bmsg","Lỗi: "+(e.code||e.message)+" – cần bật quyền bp12_board."); } };
 async function load(){
