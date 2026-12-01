@@ -35,10 +35,39 @@ function exam(){
     var v=e.querySelector('.verdict'); if(v) v.after(bar); else e.prepend(bar);
     e._rows=rows; e._bar=bar;
   }
+  /* c\u00e2u ch\u1ee9a ch\u1ed7 tr\u1ed1ng hi\u1ec7n ngay tr\u00ean \u0111\u00e1p \u00e1n (ki\u1ec3u l\u1edbp 10) */
+  var Dd=G('D')||[], QQ={}; Dd.forEach(function(p){ (p.qs||[]).forEach(function(q){ QQ[q.n]=q; }); });
+  var escH=function(t){ return String(t).replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); };
+  function ctxAll(){
+    [].forEach.call(document.querySelectorAll('.q[id^="q"]'),function(card){
+      if(card.dataset.ctx) return; card.dataset.ctx='1';
+      var n=card.id.slice(1), b=null;
+      [].forEach.call(document.querySelectorAll('.blank[data-q="'+n+'"]'),function(x){ if(!b&&!x.closest('.q,.bp-ctx')) b=x; });
+      if(!b) return;
+      var stem=card.querySelector('.qstem'), q=QQ[n]; if(q&&q.stem&&q.stem.indexOf('('+n+')')<0) return;
+      var blk=b.parentElement; while(blk&&getComputedStyle(blk).display==='inline') blk=blk.parentElement; if(!blk) return;
+      var cl=blk.cloneNode(true), bb=cl.querySelector('.blank[data-q="'+n+'"]'); if(!bb) return; bb.textContent='\u0001';
+      [].forEach.call(cl.querySelectorAll('.blank'),function(x){ if(x!==bb) x.textContent=x.textContent.trim()+' ____'; });
+      var t=cl.textContent.replace(/\s+/g,' ').trim(), i=t.indexOf('\u0001'); if(i<0) return;
+      var isEnd=function(k){ return /[.!?]/.test(t[k])&&(k+1>=t.length||/\s/.test(t[k+1])); };
+      var a=i; while(a>0&&!isEnd(a-1)) a--; var e=i+1; while(e<t.length&&!isEnd(e)) e++; if(e<t.length) e++;
+      var core=(t.slice(a,i)+t.slice(i+1,e)).replace(/[_\s.,!?"\u201c\u201d()0-9]+/g,'');
+      if(core.length<20&&a>1){ var a2=a-1; while(a2>0&&/\s/.test(t[a2-1])) a2--; a2--; while(a2>0&&!isEnd(a2-1)) a2--; a=Math.max(0,a2); }
+      var before=t.slice(a,i).trim(), after=t.slice(i+1,e).trim();
+      var box=document.createElement('div'); box.className='bp-ctx';
+      box.innerHTML='<i>\ud83d\udcd6</i><span>'+escH(before)+(before?' ':'')+'<mark class="bp-bl">('+n+') ____</mark>'+(/^[.,!?;:]/.test(after)||!after?'':' ')+escH(after)+'</span>';
+      var qh=card.querySelector('.qh'); if(qh) qh.after(box); else card.prepend(box);
+      card._ctx=box;
+    });
+  }
+  function fillCtx(n){ var card=document.getElementById('q'+n), q=QQ[n]; if(!card||!card._ctx||!q) return; var m=card._ctx.querySelector('.bp-bl'); if(!m||m.classList.contains('ok')) return;
+    var o=(q.opts||[]).filter(function(x){ return x.l===q.ans; })[0]; if(!o) return; var tmp=document.createElement('div'); tmp.innerHTML=o.t; m.textContent=tmp.textContent; m.classList.add('ok'); m.title='\u0110\u00e1p \u00e1n \u0111\u00fang ('+q.ans+')'; }
+  try{ ctxAll(); }catch(x){}
+
   function open(e,k,on){ var r=e._rows&&e._rows[k]; if(!r) return; r.classList.toggle('open',on); var b=e._bar.querySelector('[data-k="'+k+'"]'); if(b) b.classList.toggle('on',on); }
   function defaults(e){
     if(e.dataset.bpd) return; e.dataset.bpd='1'; prep(e);
-    var n=e.id.slice(1), a=(st.ans||{})[n], ok=a&&a===KEY[n];
+    var n=e.id.slice(1), a=(st.ans||{})[n], ok=a&&a===KEY[n]; try{ fillCtx(n); }catch(x){}
     // l\u00e0m sai / b\u1ecf tr\u1ed1ng / xem \u0111\u00e1p \u00e1n: m\u1edf s\u1eb5n C\u00e1ch gi\u1ea3i (ho\u1eb7c Ph\u00e2n t\u00edch n\u1ebfu \u0111\u1ec1 ch\u01b0a c\u00f3 c\u00e1ch gi\u1ea3i)
     if(!ok) open(e, e._rows.how?'how':'el', true);
   }
