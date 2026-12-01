@@ -59,6 +59,8 @@ td .e{font-weight:600;word-break:break-all}td .n{color:var(--muted);font-size:.8
 <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Học viên</th><th>Trạng thái</th><th>Ngày thêm · ghi chú</th><th></th></tr></thead><tbody id="tb"><tr><td colspan="4">Đang tải…</td></tr></tbody></table></div></div>
 <div class="card" id="progCard"><div class="row" style="margin-top:0;justify-content:space-between;align-items:center"><h2 style="margin:0">📈 Tiến độ học viên</h2><span class="n" id="progInfo"></span></div>
 <p class="n" style="margin:6px 0 0">Điểm lần làm gần nhất của từng đề (thang 10). Ô <b style="color:#1d6b3c">xanh</b> ≥ 8 · <b style="color:#8a6100">vàng</b> 6,5–8 · <b style="color:#a3281b">đỏ</b> &lt; 6,5 · xám = chưa làm. Rê chuột / chạm vào ô để xem số câu đúng, điểm cao nhất, số lần làm.</p>
+<div class="row" style="margin:10px 0 0;gap:8px;align-items:center;flex-wrap:wrap"><input id="bnote" placeholder="Lời nhắn trên bảng thi đua (không bắt buộc)" style="flex:1;min-width:220px"><button class="btn sm" id="bpub">🏆 Đăng bảng thi đua</button><span class="n" id="bmsg"></span></div>
+<p class="n" style="margin:4px 0 0">Bảng thi đua học viên thấy trên trang lộ trình: chỉ hiện tên (bỏ họ), số ngày học 7 ngày qua, chuỗi ngày 🔥, điểm TB – không hiện Gmail. Bấm lại mỗi khi muốn cập nhật (ví dụ tối Chủ nhật).</p>
 <div style="overflow-x:auto;margin-top:10px"><table id="progT"><thead><tr><th>Học viên</th><th>Đã làm</th><th>TB</th><th>Đề 02 → 24</th><th>Hoạt động gần nhất</th></tr></thead><tbody id="ptb"><tr><td colspan="5">Đang tải…</td></tr></tbody></table></div></div>
 <style>.pg{display:inline-grid;grid-template-columns:repeat(23,22px);gap:3px}.pg i{display:block;width:22px;height:22px;border-radius:5px;font:600 10px/22px system-ui;text-align:center;font-style:normal;color:#fff;background:#e5dde1;color:#9b8a92}.pg i.g{background:#2e9e5b;color:#fff}.pg i.y{background:#f2b33d;color:#5a3d00}.pg i.r{background:#d64534;color:#fff}</style>
 
@@ -100,14 +102,26 @@ $("kb").onclick=async()=>{ const c=$("kc").value.trim(); if(c.length<12) return 
 async function loadProgress(){
   const tb=$("ptb");
   try{ const sn=await getDocs(collection(db,"bp12_progress")); const P={}; sn.docs.forEach(d=>P[d.id]=d.data());
+    const ST={}; try{ const s2=await getDocs(collection(db,"bp12_state")); s2.docs.forEach(d=>ST[d.id]=d.data()); }catch(e){}
+    window.__BP={P,ST};
     const nn=[...Array(23)].map((_,i)=>String(i+2).padStart(2,"0"));
     const list=rows.filter(r=>r.id!=="huyenptn.tdip020@ou.edu.vn").map(r=>{const p=P[r.id]||{}; const ds=nn.map(n=>p["d"+n]).filter(Boolean); return {r,p,ds,avg:ds.length?ds.reduce((a,x)=>a+x.s,0)/ds.length:-1,last:Math.max(0,...ds.map(x=>x.at||0))}}).sort((a,b)=>b.ds.length-a.ds.length||b.avg-a.avg);
     $("progInfo").textContent=`${list.filter(x=>x.ds.length).length}/${list.length} học viên đã nộp ít nhất 1 đề`;
     const fmt=t=>t?new Date(t).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
-    tb.innerHTML=list.map(({r,p,ds,avg,last})=>`<tr><td><div><b>${esc(r.name||"")}</b></div><div class="n">${esc(r.id)}</div></td><td>${ds.length}/23</td><td><b>${avg<0?"—":avg.toFixed(1)}</b></td><td><div class="pg">${nn.map(n=>{const x=p["d"+n]; if(!x) return `<i title="Đề ${n}: chưa làm">${+n}</i>`; const c=x.s>=8?"g":x.s>=6.5?"y":"r"; return `<i class="${c}" title="Đề ${n}: ${x.s} điểm (${x.r}/${x.t} câu đúng${x.blank?", "+x.blank+" bỏ trống/xem đáp án":""}) · cao nhất ${x.b} · ${x.n} lần · ${x.m==="thi"?"thi thật":"luyện"} · ${fmt(x.at)}">${+n}</i>`}).join("")}</div></td><td class="n">${fmt(last)}</td></tr>`).join("")||`<tr><td colspan="5">Chưa có học viên.</td></tr>`;
+    tb.innerHTML=list.map(({r,p,ds,avg,last})=>`<tr><td><div><b>${esc(r.name||"")}</b>${(()=>{const k=dayStats((ST[r.id]||{}).days); return k.s||k.w?` <span class="n" title="Chuỗi ngày học · số ngày học 7 ngày qua">🔥${k.s} · ${k.w}/7</span>`:""})()}</div><div class="n">${esc(r.id)}</div></td><td>${ds.length}/23</td><td><b>${avg<0?"—":avg.toFixed(1)}</b></td><td><div class="pg">${nn.map(n=>{const x=p["d"+n]; if(!x) return `<i title="Đề ${n}: chưa làm">${+n}</i>`; const c=x.s>=8?"g":x.s>=6.5?"y":"r"; return `<i class="${c}" title="Đề ${n}: ${x.s} điểm (${x.r}/${x.t} câu đúng${x.blank?", "+x.blank+" bỏ trống/xem đáp án":""}) · cao nhất ${x.b} · ${x.n} lần · ${x.m==="thi"?"thi thật":"luyện"} · ${fmt(x.at)}">${+n}</i>`}).join("")}</div></td><td class="n">${fmt(last)}</td></tr>`).join("")||`<tr><td colspan="5">Chưa có học viên.</td></tr>`;
   }catch(e){ tb.innerHTML=`<tr><td colspan="5">Chưa đọc được tiến độ (${esc(e.code||e.message)}). Cần bật quyền <b>bp12_progress</b> trong Rules của Firebase – nhắn em Claude để làm.</td></tr>`; }
 }
 
+function dayStats(days){ const S=new Set(days||[]); const f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  let d=new Date(), s=0; if(!S.has(f(d))) d.setDate(d.getDate()-1); while(S.has(f(d))){ s++; d.setDate(d.getDate()-1); }
+  let w=0; for(let i=0;i<7;i++){ const x=new Date(); x.setDate(x.getDate()-i); if(S.has(f(x))) w++; } return {s,w}; }
+async function sha6(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0,6).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const shortName=n=>{ const w=String(n||"").trim().split(/\s+/).filter(Boolean); return w.length>2?w.slice(-2).join(" "):w.join(" ")||"Học viên"; };
+$("bpub").onclick=async()=>{ const B=window.__BP; if(!B) return msg("bmsg","Chưa tải xong tiến độ.");
+  const nn=[...Array(23)].map((_,i)=>String(i+2).padStart(2,"0"));
+  const out=[]; for(const r of rows){ if(r.id==="huyenptn.tdip020@ou.edu.vn"||r.locked) continue; const p=B.P[r.id]||{}; const ds=nn.map(n=>p["d"+n]).filter(Boolean); const k=dayStats((B.ST[r.id]||{}).days);
+    if(!ds.length&&!k.w&&!k.s) continue; out.push({h:await sha6(r.id),n:shortName(r.name),d:ds.length,a:ds.length?Math.round(ds.reduce((a,x)=>a+x.s,0)/ds.length*100)/100:0,s:k.s,w:k.w}); }
+  try{ await setDoc(doc(db,"bp12_board","main"),{rows:out,at:Date.now(),note:$("bnote").value.trim()}); msg("bmsg",`Đã đăng bảng thi đua (${out.length} học viên có hoạt động).`,1); }catch(e){ msg("bmsg","Lỗi: "+(e.code||e.message)+" – cần bật quyền bp12_board."); } };
 async function load(){
   try{ const s=await getDocs(collection(db,"bp12_students")); rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.addedAt?.toMillis?.()||0)-(a.addedAt?.toMillis?.()||0)); render(); loadProgress(); }
   catch(e){ $("tb").innerHTML=`<tr><td colspan="4">Không tải được danh sách (${esc(e.code)}). Kiểm tra lại Rules trên Firebase.</td></tr>`; }
